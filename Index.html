@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        .navbar {
+            background-color: var(--primary);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+        }
+        
+        .sidebar {
+            background-color: var(--dark);
+            color: white;
+            height: calc(100vh - 56px);
+            position: fixed;
+            padding-top: 20px;
+            width: 250px;
+        }
+        
+        .sidebar a {
+            color: white;
+            padding: 15px 20px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s;
+        }
+        
+        .sidebar a:hover {
+            background-color: var(--secondary);
+        }
+        
+        .sidebar a.active {
+            background-color: var(--secondary);
+            border-left: 4px solid var(--accent);
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .card {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: none;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+        
+        .card-header {
+            background-color: var(--primary);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .form-section {
+            display: none;
+        }
+        
+        .form-section.active {
+            display: block;
+        }
+        
+        .required:after {
+            content: " *";
+            color: var(--accent);
+        }
+        
+        .calculator {
+            background-color: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .summary-card {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .summary-card h2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .table th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .plot-details {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .data-management {
+            background-color: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .storage-info {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .export-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .export-option {
+            flex: 1;
+            min-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast for notifications -->
+    <div class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="3000">
+        <div class="toast-header">
+            <strong class="me-auto">Notification</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-building me-2"></i>Real Estate Management System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="#" class="active" data-target="form-format"><i class="fas fa-file-alt me-2"></i>Form Format</a>
+        <a href="#" data-target="installment-form"><i class="fas fa-money-bill-wave me-2"></i>Installment Adding Form</a>
+        <a href="#" data-target="installment-details"><i class="fas fa-list-alt me-2"></i>Party Installment Details</a>
+        <a href="#" data-target="plot-details"><i class="fas fa-home me-2"></i>Plot Sold Details</a>
+        <a href="#" data-target="summary"><i class="fas fa-chart-bar me-2"></i>Summary</a>
+        <a href="#" data-target="data-management"><i class="fas fa-database me-2"></i>Data Management</a>
+        <a href="#" data-target="calculator"><i class="fas fa-calculator me-2"></i>Plot Size Calculator</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Data Management Section -->
+        <div class="form-section active" id="data-management">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-database me-2"></i>Data Management</h3>
+                </div>
+                <div class="card-body">
+                    <div class="data-management">
+                        <h4>Data Storage Information</h4>
+                        <div class="storage-info">
+                            <p><strong>Where is my data stored?</strong></p>
+                            <p>Your data is stored locally in your browser's <code>localStorage</code>. This means:</p>
+                            <ul>
+                                <li>Data remains on your computer only</li>
+                                <li>Data persists between browser sessions</li>
+                                <li>Data is specific to this browser on this device</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="storage-info">
+                            <p><strong>Data Export (CSV Format)</strong></p>
+                            <p>Export your data in CSV format which can be opened in Excel or any spreadsheet application:</p>
+                            <div class="export-options">
+                                <div class="export-option">
+                                    <button class="btn btn-success w-100" id="exportClients">
+                                        <i class="fas fa-file-export me-2"></i>Export Clients Data
+                                    </button>
+                                </div>
+                                <div class="export-option">
+                                    <button class="btn btn-success w-100" id="exportInstallments">
+                                        <i class="fas fa-file-export me-2"></i>Export Installments Data
+                                    </button>
+                                </div>
+                                <div class="export-option">
+                                    <button class="btn btn-primary w-100" id="exportAllData">
+                                        <i class="fas fa-file-export me-2"></i>Export All Data
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="storage-info">
+                            <p><strong>Data Statistics</strong></p>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5>Total Clients</h5>
+                                            <h3 id="totalClients">0</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5>Total Installments</h5>
+                                            <h3 id="totalInstallments">0</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5>Total Amount Received</h5>
+                                            <h3 id="totalAmountReceived">₨ 0</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="storage-info">
+                            <p><strong>Sample CSV Format</strong></p>
+                            <p>Your data will be exported in this easy-to-read CSV format:</p>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Client Data</th>
+                                            <th>Installment Data</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <pre>Plot Number,Party Name,CNIC,Plot Category,Total Amount,Amount Paid,Balance
+A-12,Ali Ahmed,12345-6789012-3,Residential A,2500000,1500000,1000000
+B-05,Fatima Khan,54321-9876543-2,Residential B,1800000,900000,900000</pre>
+                                            </td>
+                                            <td>
+                                                <pre>Plot Number,Date,Receipt Number,Amount
+A-12,2023-07-15,RCT-00123,50000
+A-12,2023-06-10,RCT-00115,50000
+B-05,2023-08-01,RCT-00145,100000</pre>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Other sections would be here (hidden for brevity) -->
+        
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Toast
+            const toastEl = document.querySelector('.toast');
+            const toast = new bootstrap.Toast(toastEl);
+            
+            function showToast(message, type = 'info') {
+                const toastBody = document.querySelector('.toast-body');
+                toastBody.textContent = message;
+                toast.show();
+            }
+            
+            // Initialize data storage
+            if (!localStorage.getItem('plots')) {
+                localStorage.setItem('plots', JSON.stringify([]));
+                // Add some sample data for demonstration
+                const samplePlots = [
+                    {
+                        id: '1',
+                        plotNumber: 'A-12',
+                        category: 'Residential A',
+                        width: 30,
+                        height: 40,
+                        totalSqft: 1200,
+                        partyName: 'Ali Ahmed',
+                        partyFatherName: 'Ahmed Khan',
+                        cnic: '12345-6789012-3',
+                        contactNumber: '0300-1234567',
+                        bookingDate: '2023-01-15',
+                        totalAmount: 2000000,
+                        developmentCharges: 500000,
+                        totalWithDevelopment: 2500000,
+                        amountPaid: 1500000,
+                        balanceAmount: 1000000
+                    },
+                    {
+                        id: '2',
+                        plotNumber: 'B-05',
+                        category: 'Residential B',
+                        width: 25,
+                        height: 35,
+                        totalSqft: 875,
+                        partyName: 'Fatima Khan',
+                        partyFatherName: 'Khan Sahib',
+                        cnic: '54321-9876543-2',
+                        contactNumber: '0300-7654321',
+                        bookingDate: '2023-02-20',
+                        totalAmount: 1500000,
+                        developmentCharges: 300000,
+                        totalWithDevelopment: 1800000,
+                        amountPaid: 900000,
+                        balanceAmount: 900000
+                    }
+                ];
+                localStorage.setItem('plots', JSON.stringify(samplePlots));
+            }
+            
+            if (!localStorage.getItem('installments')) {
+                localStorage.setItem('installments', JSON.stringify([]));
+                // Add some sample data for demonstration
+                const sampleInstallments = [
+                    {
+                        id: '1',
+                        plotId: '1',
+                        date: '2023-07-15',
+                        receiptNumber: 'RCT-00123',
+                        paidAmount: 50000
+                    },
+                    {
+                        id: '2',
+                        plotId: '1',
+                        date: '2023-06-10',
+                        receiptNumber: 'RCT-00115',
+                        paidAmount: 50000
+                    },
+                    {
+                        id: '3',
+                        plotId: '1',
+                        date: '2023-05-05',
+                        receiptNumber: 'RCT-00102',
+                        paidAmount: 100000
+                    },
+                    {
+                        id: '4',
+                        plotId: '2',
+                        date: '2023-08-01',
+                        receiptNumber: 'RCT-00145',
+                        paidAmount: 100000
+                    },
+                    {
+                        id: '5',
+                        plotId: '2',
+                        date: '2023-07-15',
+                        receiptNumber: 'RCT-00132',
+                        paidAmount: 150000
+                    }
+                ];
+                localStorage.setItem('installments', JSON.stringify(sampleInstallments));
+            }
+            
+            // Update Data Statistics
+            function updateDataStats() {
+                const plots = JSON.parse(localStorage.getItem('plots') || '[]');
+                const installments = JSON.parse(localStorage.getItem('installments') || '[]');
+                
+                document.getElementById('totalClients').textContent = plots.length;
+                document.getElementById('totalInstallments').textContent = installments.length;
+                
+                let totalAmountReceived = 0;
+                plots.forEach(plot => {
+                    totalAmountReceived += plot.amountPaid;
+                });
+                
+                document.getElementById('totalAmountReceived').textContent = '₨ ' + totalAmountReceived.toLocaleString();
+            }
+            
+            // Export Clients Data to CSV
+            document.getElementById('exportClients').addEventListener('click', function() {
+                const plots = JSON.parse(localStorage.getItem('plots') || '[]');
+                
+                if (plots.length === 0) {
+                    showToast('No client data to export', 'warning');
+                    return;
+                }
+                
+                // Create CSV content
+                let csvContent = 'Plot Number,Party Name,Father Name,CNIC,Contact,Plot Category,Width,Height,Total Sqft,Booking Date,Total Amount,Development Charges,Total with Development,Amount Paid,Balance Amount\n';
+                
+                plots.forEach(plot => {
+                    csvContent += `"${plot.plotNumber}","${plot.partyName}","${plot.partyFatherName}","${plot.cnic}","${plot.contactNumber}","${plot.category}",${plot.width},${plot.height},${plot.totalSqft},"${plot.bookingDate}",${plot.totalAmount},${plot.developmentCharges},${plot.totalWithDevelopment},${plot.amountPaid},${plot.balanceAmount}\n`;
+                });
+                
+                // Create download link
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `clients_data_${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showToast('Clients data exported successfully as CSV!', 'success');
+            });
+            
+            // Export Installments Data to CSV
+            document.getElementById('exportInstallments').addEventListener('click', function() {
+                const plots = JSON.parse(localStorage.getItem('plots') || '[]');
+                const installments = JSON.parse(localStorage.getItem('installments') || '[]');
+                
+                if (installments.length === 0) {
+                    showToast('No installment data to export', 'warning');
+                    return;
+                }
+                
+                // Create CSV content
+                let csvContent = 'Plot Number,Party Name,Date,Receipt Number,Amount Paid\n';
+                
+                installments.forEach(installment => {
+                    const plot = plots.find(p => p.id === installment.plotId);
+                    if (plot) {
+                        csvContent += `"${plot.plotNumber}","${plot.partyName}","${installment.date}","${installment.receiptNumber}",${installment.paidAmount}\n`;
+                    }
+                });
+                
+                // Create download link
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `installments_data_${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showToast('Installments data exported successfully as CSV!', 'success');
+            });
+            
+            // Export All Data to CSV (separate files)
+            document.getElementById('exportAllData').addEventListener('click', function() {
+                const plots = JSON.parse(localStorage.getItem('plots') || '[]');
+                const installments = JSON.parse(localStorage.getItem('installments') || '[]');
+                
+                if (plots.length === 0 && installments.length === 0) {
+                    showToast('No data to export', 'warning');
+                    return;
+                }
+                
+                // Export clients data
+                if (plots.length > 0) {
+                    let clientsCsv = 'Plot Number,Party Name,Father Name,CNIC,Contact,Plot Category,Width,Height,Total Sqft,Booking Date,Total Amount,Development Charges,Total with Development,Amount Paid,Balance Amount\n';
+                    
+                    plots.forEach(plot => {
+                        clientsCsv += `"${plot.plotNumber}","${plot.partyName}","${plot.partyFatherName}","${plot.cnic}","${plot.contactNumber}","${plot.category}",${plot.width},${plot.height},${plot.totalSqft},"${plot.bookingDate}",${plot.totalAmount},${plot.developmentCharges},${plot.totalWithDevelopment},${plot.amountPaid},${plot.balanceAmount}\n`;
+                    });
+                    
+                    const clientsBlob = new Blob([clientsCsv], { type: 'text/csv;charset=utf-8;' });
+                    const clientsUrl = URL.createObjectURL(clientsBlob);
+                    const clientsLink = document.createElement('a');
+                    clientsLink.href = clientsUrl;
+                    clientsLink.download = `clients_data_${new Date().toISOString().slice(0, 10)}.csv`;
+                    document.body.appendChild(clientsLink);
+                    clientsLink.click();
+                    document.body.removeChild(clientsLink);
+                    URL.revokeObjectURL(clientsUrl);
+                }
+                
+                // Export installments data
+                if (installments.length > 0) {
+                    let installmentsCsv = 'Plot Number,Party Name,Date,Receipt Number,Amount Paid\n';
+                    
+                    installments.forEach(installment => {
+                        const plot = plots.find(p => p.id === installment.plotId);
+                        if (plot) {
+                            installmentsCsv += `"${plot.plotNumber}","${plot.partyName}","${installment.date}","${installment.receiptNumber}",${installment.paidAmount}\n`;
+                        }
+                    });
+                    
+                    const installmentsBlob = new Blob([installmentsCsv], { type: 'text/csv;charset=utf-8;' });
+                    const installmentsUrl = URL.createObjectURL(installmentsBlob);
+                    const installmentsLink = document.createElement('a');
+                    installmentsLink.href = installmentsUrl;
+                    installmentsLink.download = `installments_data_${new Date().toISOString().slice(0, 10)}.csv`;
+                    document.body.appendChild(installmentsLink);
+                    installmentsLink.click();
+                    document.body.removeChild(installmentsLink);
+                    URL.revokeObjectURL(installmentsUrl);
+                }
+                
+                showToast('All data exported successfully as CSV files!', 'success');
+            });
+            
+            // Initialize the page
+            updateDataStats();
+        });
+    </script>
+</body>
+</html>
